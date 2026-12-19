@@ -2,14 +2,15 @@
 <html lang="en-KE">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="%BRAND_FAVICON%" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#14452f" />
-    <meta name="description" content="Lenis Chemist – a trusted community pharmacy in Kenya. Browse our medicines, wellness and personal care range and enquire with our pharmacists by phone or WhatsApp." />
+    <meta name="theme-color" content="%BRAND_COLOR%" />
+    <meta name="description" content="%BRAND_DESCRIPTION%" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <title>Lenis Chemist · Trusted Pharmacy</title>
+    <title>%BRAND_NAME% · %BRAND_TAGLINE%</title>
+    <style>:root { --brand: %BRAND_COLOR%; }</style>
     <script>
       // GitHub Pages SPA support: 404.html stores the requested path, we restore it here.
       (function () {
@@ -23,7 +24,7 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript>Please enable JavaScript to browse the Lenis Chemist catalogue.</noscript>
+    <noscript>Please enable JavaScript to browse the %BRAND_NAME% catalogue.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 -- =====================================================================
--- Lenis Chemist – Supabase schema, security policies and storage rules
+-- Pharmacy showcase – Supabase schema, security policies and storage rules
 -- Run this whole file once in Supabase → SQL Editor → New query → Run.
 -- It is safe to re-run: it uses IF NOT EXISTS / OR REPLACE where possible.
 -- =====================================================================
@@ -98,7 +98,7 @@ create unique index if not exists product_images_one_primary
 -- ---------- Site settings (single row) ------------------------------
 create table if not exists public.site_settings (
   id int primary key default 1 check (id = 1),
-  pharmacy_name text not null default 'Lenis Chemist',
+  pharmacy_name text not null default 'My Pharmacy',
   tagline text,
   phone text,
   whatsapp text,
@@ -110,6 +110,9 @@ create table if not exists public.site_settings (
   ppb_licence text,
   updated_at timestamptz not null default now()
 );
+alter table public.site_settings
+  add column if not exists brand_color text
+  check (brand_color is null or brand_color ~ '^#[0-9a-fA-F]{6}$');
 insert into public.site_settings (id) values (1) on conflict (id) do nothing;
 
 -- ---------- updated_at triggers -------------------------------------

@@ -13,7 +13,7 @@ import { primaryImage, whatsappLink } from '../lib/format'
 
 export default function Home() {
   const { settings } = useSettings()
-  useDocumentTitle(`${settings.pharmacy_name} · Trusted Pharmacy in Kenya`)
+  useDocumentTitle(`${settings.pharmacy_name} · ${settings.tagline || 'Trusted Pharmacy'}`)
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const products = useAsync(fetchPublishedProducts)
@@ -65,7 +65,7 @@ export default function Home() {
                 <div key={i} className={`absolute rounded-3xl bg-white p-3 shadow-lift ${pos}`}>
                   <ProductImage path={p ? primaryImage(p)?.storage_path : null} alt={p?.name ?? 'Pharmacy product'} className="aspect-square w-full rounded-2xl [&_img]:mix-blend-multiply" eager />
                   <p className="truncate px-1 pt-3 text-sm font-semibold text-ink">{p?.name ?? ['Vitamins', 'Personal care', 'Health devices'][i]}</p>
-                  <p className="truncate px-1 pb-1 text-xs text-stone-500">{p?.brand ?? p?.category?.name ?? 'Lenis Chemist'}</p>
+                  <p className="truncate px-1 pb-1 text-xs text-stone-500">{p?.brand ?? p?.category?.name ?? settings.pharmacy_name}</p>
                 </div>
               )
             })}

@@ -64,6 +64,8 @@ export interface SiteSettings {
   maps_embed_query: string | null
   opening_hours: OpeningHours[]
   ppb_licence: string | null
+  /** Optional; only present once the brand_color migration has been run. */
+  brand_color?: string | null
 }
 
 export type SortOption = 'featured' | 'name-asc' | 'name-desc' | 'price-asc' | 'price-desc' | 'newest'

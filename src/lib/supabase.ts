@@ -10,7 +10,9 @@ export const isSupabaseConfigured = Boolean(url && anonKey)
 // is enforced in the database with Row Level Security (see supabase/schema.sql).
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(url!, anonKey!, {
-      auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lenis-admin-auth' },
+      // Default storage key is per Supabase project, so several pharmacy sites on
+      // the same github.io domain keep separate sign-ins.
+      auth: { persistSession: true, autoRefreshToken: true },
     })
   : null
 

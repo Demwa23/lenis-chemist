@@ -1,10 +1,11 @@
 -- Optional starter content. Run after schema.sql. Edit everything later in the dashboard.
+-- Replace the pharmacy name below (or change it later under Pharmacy details).
 update public.site_settings set
-  pharmacy_name = 'Lenis Chemist',
+  pharmacy_name = 'My Pharmacy',
   tagline = 'Your trusted neighbourhood pharmacy',
   phone = '+254 700 000 000',
   whatsapp = '254700000000',
-  email = 'hello@lenischemist.co.ke',
+  email = 'hello@example.co.ke',
   address = 'Ground Floor, Example Plaza, Moi Avenue, Nairobi',
   maps_url = 'https://maps.google.com/?q=Moi+Avenue+Nairobi',
   maps_embed_query = 'Moi Avenue, Nairobi',

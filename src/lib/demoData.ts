@@ -1,13 +1,14 @@
 // Sample content shown only when the site is not yet connected to Supabase,
 // so the design can be previewed. It is never mixed with live data.
+import { brand } from './brand'
 import type { Category, Product, SiteSettings } from './types'
 
 export const demoSettings: SiteSettings = {
-  pharmacy_name: 'Lenis Chemist',
-  tagline: 'Your trusted neighbourhood pharmacy',
+  pharmacy_name: brand.name,
+  tagline: brand.tagline,
   phone: '+254 700 000 000',
   whatsapp: '254700000000',
-  email: 'hello@lenischemist.co.ke',
+  email: 'hello@example.co.ke',
   address: 'Ground Floor, Example Plaza, Moi Avenue, Nairobi',
   maps_url: 'https://maps.google.com/?q=Moi+Avenue+Nairobi',
   maps_embed_query: 'Moi Avenue, Nairobi',
@@ -17,6 +18,7 @@ export const demoSettings: SiteSettings = {
     { days: 'Sunday & public holidays', hours: '10:00 am – 6:00 pm' },
   ],
   ppb_licence: null,
+  brand_color: null,
 }
 
 const cat = (id: string, name: string, slug: string, description: string, icon: string, sort_order: number): Category => ({

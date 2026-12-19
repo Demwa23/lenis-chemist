@@ -1,6 +1,8 @@
-# Lenis Chemist – pharmacy product showcase
+# Pharmacy product showcase (Lenis Chemist)
 
-A responsive product showcase for a Kenyan pharmacy. Customers browse products and enquire by phone or WhatsApp. **There is no cart, checkout or online payment.** Staff manage everything from a private dashboard at `/admin` – no coding needed.
+A responsive product showcase for a Kenyan pharmacy, reusable for any number of pharmacies. **Setting up a new pharmacy? Follow [NEW-PHARMACY.md](NEW-PHARMACY.md).**
+
+The pharmacy name, tagline and brand colour come from [`brand.config.json`](brand.config.json) and can also be changed in the dashboard. Customers browse products and enquire by phone or WhatsApp. **There is no cart, checkout or online payment.** Staff manage everything from a private dashboard at `/admin` – no coding needed.
 
 **Stack:** React 19 · TypeScript · Tailwind CSS 4 · Lucide icons · Supabase (database, auth, storage) · GitHub Pages · GitHub Actions
 
@@ -23,7 +25,7 @@ A responsive product showcase for a Kenyan pharmacy. Customers browse products a
 - Upload several photos at once from phone camera, gallery or desktop (drag & drop), preview them, reorder them and choose the main photo. Photos are resized and compressed on the device before upload
 - Feature products on the homepage, hide, archive, restore and permanently delete
 - Create, edit, reorder, hide and delete categories
-- Edit pharmacy name, phone, WhatsApp, email, address, map link and opening hours
+- Edit pharmacy name, brand colour, phone, WhatsApp, email, address, map link and opening hours
 - Changes appear on the public site immediately
 
 **Security**

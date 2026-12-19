@@ -23,7 +23,13 @@ export async function fetchSettings(): Promise<SiteSettings> {
   if (!supabase) return demoSettings
   const { data, error } = await supabase.from('site_settings').select('*').eq('id', 1).maybeSingle()
   if (error) fail(error, 'Could not load pharmacy details')
-  return { ...demoSettings, ...(data ?? {}), opening_hours: data?.opening_hours ?? [] } as SiteSettings
+  return {
+    ...demoSettings,
+    ...(data ?? {}),
+    opening_hours: data?.opening_hours ?? [],
+    // undefined = the database has no brand_color column yet (see supabase/migrations).
+    brand_color: data && 'brand_color' in data ? data.brand_color : undefined,
+  } as SiteSettings
 }
 
 export async function fetchCategories(includeInactive = false): Promise<Category[]> {
