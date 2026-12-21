@@ -19,6 +19,17 @@
           if (redirect !== location.href) history.replaceState(null, '', redirect);
         }
       })();
+      // Show the hospital's uploaded logo as the tab icon (saved by the app on a previous visit).
+      (function () {
+        try {
+          var logo = localStorage.getItem('hospital-favicon');
+          if (logo) {
+            var link = document.querySelector('link[rel="icon"]');
+            link.removeAttribute('type');
+            link.href = logo;
+          }
+        } catch (e) {}
+      })();
     </script>
   </head>
   <body>

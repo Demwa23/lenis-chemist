@@ -1,9 +1,11 @@
-import { Plus, Save, X } from 'lucide-react'
+import { ImagePlus, Plus, Save, X } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Spinner } from '../components/States'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useSettings } from '../hooks/SettingsContext'
-import { saveSettings } from '../lib/api'
+import { removeImage, saveSettings, uploadImage } from '../lib/api'
+import { publicImageUrl } from '../lib/supabase'
+import { LogoMark } from '../components/Logo'
 import type { SiteSettings } from '../lib/types'
 import { PageHeader, Toggle, useToast } from './ui'
 
@@ -42,6 +44,7 @@ function SettingsForm({ settings, reload }: { settings: SiteSettings; reload: ()
         insurers: s.insurers.map((i) => i.trim()).filter(Boolean),
         slot_minutes: Number(s.slot_minutes), booking_days_ahead: Number(s.booking_days_ahead),
       })
+      if (settings.logo_path && settings.logo_path !== s.logo_path) await removeImage(settings.logo_path).catch(() => {})
       toast('success', 'Hospital details saved')
       reload()
     } catch (err) { toast('error', (err as Error).message) } finally { setBusy(false) }
@@ -53,6 +56,7 @@ function SettingsForm({ settings, reload }: { settings: SiteSettings; reload: ()
         actions={<button type="submit" className="btn-primary" disabled={busy}>{busy ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" />} Save changes</button>} />
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title="Identity">
+          <LogoField path={s.logo_path} hasName={s.logo_has_name} onChange={(logo_path) => set('logo_path', logo_path)} onHasName={(v) => set('logo_has_name', v)} />
           {text('hospital_name', 'Hospital name', 'The last word is shown in small capitals under the logo, e.g. “Hospital”.')}
           {text('tagline', 'Tagline')}
           {text('licence', 'Licence / registration line', 'Shown in the footer.')}
@@ -111,5 +115,43 @@ function PairList({ label, rows, keys, placeholders, onChange }: { label: string
       </div>
       <button type="button" className="btn-secondary btn-sm mt-2" onClick={() => onChange([...rows, { [keys[0]]: '', [keys[1]]: '' }])}><Plus className="h-4 w-4" /> Add row</button>
     </fieldset>
+  )
+}
+
+function LogoField({ path, hasName, onChange, onHasName }: { path: string | null; hasName: boolean; onChange: (p: string | null) => void; onHasName: (v: boolean) => void }) {
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  const url = publicImageUrl(path)
+  async function upload(file?: File) {
+    if (!file) return
+    setBusy(true)
+    try {
+      onChange(await uploadImage('branding', file, { keepSmallOriginal: true, maxSize: 600 }))
+      toast('success', 'Logo uploaded. Click “Save changes” to use it on the website.')
+    } catch (e) { toast('error', (e as Error).message) } finally { setBusy(false) }
+  }
+  return (
+    <div>
+      <span className="label">Logo</span>
+      <div className="flex items-center gap-4">
+        <div className="flex h-20 min-w-20 items-center justify-center rounded-2xl border border-slate-200 bg-mist px-3">
+          {url ? <img src={url} alt="Hospital logo" className="h-14 w-auto max-w-[180px] object-contain" /> : <LogoMark className="h-12 w-12" />}
+        </div>
+        <div className="flex flex-col gap-2">
+          <label className={`btn-secondary btn-sm ${busy ? 'pointer-events-none opacity-60' : ''}`}>
+            {busy ? <Spinner className="h-4 w-4" /> : <ImagePlus className="h-4 w-4" />} {url ? 'Replace logo' : 'Upload logo'}
+            <input type="file" accept="image/png,image/webp,image/jpeg" className="sr-only" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = '' }} />
+          </label>
+          {url && <button type="button" className="btn-ghost btn-sm text-red-600" onClick={() => onChange(null)}>Use the built-in logo</button>}
+        </div>
+      </div>
+      <span className="mt-1 block text-xs text-slate-500">A square PNG with a transparent background works best. It is also used as the browser tab icon.</span>
+      {url && (
+        <label className="mt-3 flex items-center gap-2 text-sm text-slate-700">
+          <input type="checkbox" checked={hasName} onChange={(e) => onHasName(e.target.checked)} className="h-4 w-4 accent-brand-700" />
+          My logo already includes the hospital name (hide the name next to it)
+        </label>
+      )}
+    </div>
   )
 }

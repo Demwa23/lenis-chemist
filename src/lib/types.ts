@@ -24,6 +24,10 @@ export interface SiteSettings {
   booking_days_ahead: number
   booking_enabled: boolean
   announcement: string | null
+  /** Uploaded logo in the site-images bucket; null = built-in logo. */
+  logo_path: string | null
+  /** The uploaded logo already shows the hospital name, so don't print it beside the logo. */
+  logo_has_name: boolean
 }
 
 export interface Department {
