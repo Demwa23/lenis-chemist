@@ -6,13 +6,13 @@ import type { Department, Doctor, Faq, Job, Post, ScheduleBlock, Service, SiteSe
  */
 
 export const demoSettings: SiteSettings = {
-  hospital_name: 'Lenis Hospital',
+  hospital_name: 'Hospital',
   tagline: 'Compassionate care, modern medicine',
   phone: '+254 700 000 000',
   emergency_phone: '+254 711 000 999',
   ambulance_phone: '+254 722 000 911',
   whatsapp: '+254 700 000 000',
-  email: 'info@lenishospital.co.ke',
+  email: 'info@yourhospital.co.ke',
   address: 'Hospital Road, Nairobi, Kenya',
   maps_url: 'https://maps.google.com/?q=Nairobi',
   maps_embed_query: 'Nairobi, Kenya',
@@ -36,7 +36,7 @@ export const demoSettings: SiteSettings = {
     { value: '18', label: 'Years serving the community' },
   ],
   about:
-    'Lenis Hospital began as a small community clinic and has grown into a full-service hospital with specialist clinics, a modern theatre suite, maternity and newborn care, and a 24-hour emergency department. Our doctors, nurses and clinical officers work as one team so every patient gets joined-up, respectful care.',
+    'Our hospital began as a small community clinic and has grown into a full-service hospital with specialist clinics, a modern theatre suite, maternity and newborn care, and a 24-hour emergency department. Our doctors, nurses and clinical officers work as one team so every patient gets joined-up, respectful care.',
   mission: 'To provide safe, affordable and compassionate healthcare to every family we serve.',
   vision: 'A healthier community where quality care is close to home.',
   licence: 'KMPDC Reg. No. 00000 (placeholder)',
@@ -186,13 +186,13 @@ export const demoPosts: Post[] = [
 export const demoJobs: Job[] = [
   {
     id: '00000000-0000-4000-8000-000000000501', title: 'Registered Nurse (KRCHN)', department: 'Nursing', employment_type: 'Full-time',
-    location: 'Nairobi', closes_on: '2027-01-31', apply_email: 'careers@lenishospital.co.ke', is_open: true,
+    location: 'Nairobi', closes_on: '2027-01-31', apply_email: 'careers@yourhospital.co.ke', is_open: true,
     description: 'Join our ward team providing high-quality nursing care on rotating shifts.',
     requirements: 'Diploma or degree in nursing\nValid NCK licence\nAt least 2 years’ ward experience\nBLS certification',
   },
   {
     id: '00000000-0000-4000-8000-000000000502', title: 'Laboratory Technologist', department: 'Laboratory', employment_type: 'Full-time',
-    location: 'Nairobi', closes_on: '2027-01-15', apply_email: 'careers@lenishospital.co.ke', is_open: true,
+    location: 'Nairobi', closes_on: '2027-01-15', apply_email: 'careers@yourhospital.co.ke', is_open: true,
     description: 'Perform and report a wide range of tests in our 24-hour laboratory.',
     requirements: 'Diploma or degree in Medical Laboratory Sciences\nRegistered with KMLTTB\nWillingness to work night shifts',
   },

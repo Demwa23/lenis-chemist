@@ -1,13 +1,13 @@
 -- Sample content for a new hospital website. Run AFTER schema.sql.
 -- Safe to re-run: existing rows are left alone. Edit everything later in the staff portal.
 
-update public.site_settings set hospital_name = 'Lenis Hospital',
+update public.site_settings set hospital_name = 'Hospital',
   tagline = 'Compassionate care, modern medicine',
   phone = '+254 700 000 000',
   emergency_phone = '+254 711 000 999',
   ambulance_phone = '+254 722 000 911',
   whatsapp = '+254 700 000 000',
-  email = 'info@lenishospital.co.ke',
+  email = 'info@yourhospital.co.ke',
   address = 'Hospital Road, Nairobi, Kenya',
   maps_url = 'https://maps.google.com/?q=Nairobi',
   maps_embed_query = 'Nairobi, Kenya',
@@ -15,7 +15,7 @@ update public.site_settings set hospital_name = 'Lenis Hospital',
   visiting_hours = '[{"label":"Morning","hours":"6:30am – 7:30am"},{"label":"Lunch","hours":"12:30pm – 2:00pm"},{"label":"Evening","hours":"5:00pm – 7:30pm"},{"label":"ICU & Newborn Unit","hours":"Parents and one named relative, by arrangement"}]'::jsonb,
   insurers = array['SHA', 'AAR', 'Jubilee', 'Britam', 'CIC', 'Madison', 'APA', 'Old Mutual', 'GA Insurance', 'Minet']::text[],
   stats = '[{"value":"24/7","label":"Emergency care"},{"value":"120+","label":"Inpatient beds"},{"value":"45","label":"Specialist doctors"},{"value":"18","label":"Years serving the community"}]'::jsonb,
-  about = 'Lenis Hospital began as a small community clinic and has grown into a full-service hospital with specialist clinics, a modern theatre suite, maternity and newborn care, and a 24-hour emergency department. Our doctors, nurses and clinical officers work as one team so every patient gets joined-up, respectful care.',
+  about = 'Our hospital began as a small community clinic and has grown into a full-service hospital with specialist clinics, a modern theatre suite, maternity and newborn care, and a 24-hour emergency department. Our doctors, nurses and clinical officers work as one team so every patient gets joined-up, respectful care.',
   mission = 'To provide safe, affordable and compassionate healthcare to every family we serve.',
   vision = 'A healthier community where quality care is close to home.',
   licence = 'KMPDC Reg. No. 00000 (placeholder)',
@@ -100,10 +100,10 @@ insert into public.jobs (id, title, department, employment_type, location, descr
   ('00000000-0000-4000-8000-000000000501', 'Registered Nurse (KRCHN)', 'Nursing', 'Full-time', 'Nairobi', 'Join our ward team providing high-quality nursing care on rotating shifts.', 'Diploma or degree in nursing
 Valid NCK licence
 At least 2 years’ ward experience
-BLS certification', '2027-01-31', 'careers@lenishospital.co.ke', true),
+BLS certification', '2027-01-31', 'careers@yourhospital.co.ke', true),
   ('00000000-0000-4000-8000-000000000502', 'Laboratory Technologist', 'Laboratory', 'Full-time', 'Nairobi', 'Perform and report a wide range of tests in our 24-hour laboratory.', 'Diploma or degree in Medical Laboratory Sciences
 Registered with KMLTTB
-Willingness to work night shifts', '2027-01-15', 'careers@lenishospital.co.ke', true)
+Willingness to work night shifts', '2027-01-15', 'careers@yourhospital.co.ke', true)
 on conflict (id) do nothing;
 
 insert into public.faqs (id, question, answer, topic, sort_order, is_active) values

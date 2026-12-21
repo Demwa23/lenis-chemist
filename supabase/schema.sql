@@ -35,7 +35,7 @@ begin new.updated_at = now(); return new; end $$;
 -- ---------- Hospital details (single row) ---------------------------
 create table if not exists public.site_settings (
   id int primary key default 1 check (id = 1),
-  hospital_name text not null default 'Lenis Hospital',
+  hospital_name text not null default 'Hospital',
   tagline text default 'Compassionate care, modern medicine',
   phone text,
   emergency_phone text,
@@ -64,7 +64,7 @@ insert into public.site_settings (id) values (1) on conflict (id) do nothing;
 -- Upgrading a database that already has a site_settings table (e.g. from the
 -- pharmacy website): add any columns it is missing. Existing contacts are kept.
 alter table public.site_settings
-  add column if not exists hospital_name text not null default 'Lenis Hospital',
+  add column if not exists hospital_name text not null default 'Hospital',
   add column if not exists tagline text default 'Compassionate care, modern medicine',
   add column if not exists phone text,
   add column if not exists emergency_phone text,
