@@ -1,96 +1,115 @@
 import { Plus, Save, X } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
-import { ErrorState, Spinner } from '../components/States'
-import { useAsync } from '../hooks/useAsync'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Spinner } from '../components/States'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useSettings } from '../hooks/SettingsContext'
-import { fetchSettings, saveSettings } from '../lib/api'
-import { toWhatsAppNumber } from '../lib/format'
+import { saveSettings } from '../lib/api'
 import type { SiteSettings } from '../lib/types'
-import { PageHeader, useToast } from './ui'
+import { PageHeader, Toggle, useToast } from './ui'
+
+type Pair = Record<string, string>
 
 export default function SettingsAdmin() {
-  useDocumentTitle('Pharmacy details')
+  useDocumentTitle('Hospital details')
+  const { settings, loading, reload } = useSettings()
+  if (loading) return <div className="py-16 text-center text-brand-700"><Spinner className="mx-auto h-7 w-7" /></div>
+  return <SettingsForm settings={settings} reload={reload} />
+}
+
+function SettingsForm({ settings, reload }: { settings: SiteSettings; reload: () => void }) {
   const toast = useToast()
-  const { reload: reloadPublic } = useSettings()
-  const { data, error, loading, reload } = useAsync(fetchSettings)
-  const [form, setForm] = useState<SiteSettings | null>(null)
-  const [saving, setSaving] = useState(false)
-  const [errs, setErrs] = useState<Record<string, string>>({})
-
-  useEffect(() => { if (data) setForm(data) }, [data])
-
-  if (error) return <ErrorState message={error.message} onRetry={reload} />
-  if (loading || !form) return <div className="flex justify-center py-20 text-forest-700"><Spinner className="h-8 w-8" /></div>
-
-  const set = <K extends keyof SiteSettings>(k: K, v: SiteSettings[K]) => setForm((f) => (f ? { ...f, [k]: v } : f))
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (!form) return
-    const x: Record<string, string> = {}
-    if (!form.pharmacy_name.trim()) x.pharmacy_name = 'Enter the pharmacy name.'
-    if (form.whatsapp && !toWhatsAppNumber(form.whatsapp)) x.whatsapp = 'Enter a valid number, e.g. 0712 345 678 or 254712345678.'
-    if (form.maps_url && !/^https:\/\//.test(form.maps_url)) x.maps_url = 'Paste the full link starting with https://'
-    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) x.email = 'Enter a valid email address.'
-    setErrs(x)
-    if (Object.keys(x).length) return
-    setSaving(true)
-    try {
-      await saveSettings({ ...form, opening_hours: form.opening_hours.filter((h) => h.days.trim() && h.hours.trim()) })
-      toast('success', 'Pharmacy details saved.')
-      reloadPublic()
-    } catch (err) {
-      toast('error', err instanceof Error ? err.message : 'Could not save.')
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const field = (k: keyof SiteSettings, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}, hint?: string) => (
-    <label className="block">
-      <span className="label">{label}</span>
-      <input value={(form[k] as string) ?? ''} onChange={(e) => set(k, e.target.value as never)} className="input" aria-invalid={Boolean(errs[k])} {...props} />
-      {errs[k] ? <span className="mt-1 block text-xs text-red-700">{errs[k]}</span> : hint && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
+  const [s, setS] = useState<SiteSettings>(settings)
+  const [busy, setBusy] = useState(false)
+  const set = <K extends keyof SiteSettings>(k: K, v: SiteSettings[K]) => setS((prev) => ({ ...prev, [k]: v }))
+  const text = (k: keyof SiteSettings, label: string, help?: string, area = false) => (
+    <label className="block"><span className="label">{label}</span>
+      {area ? <textarea className="input" rows={4} value={String(s[k] ?? '')} onChange={(e) => set(k, e.target.value as never)} />
+        : <input className="input" value={String(s[k] ?? '')} onChange={(e) => set(k, e.target.value as never)} />}
+      {help && <span className="mt-1 block text-xs text-slate-500">{help}</span>}
     </label>
   )
 
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!s.hospital_name.trim()) return toast('error', 'The hospital name is required.')
+    setBusy(true)
+    try {
+      await saveSettings({
+        ...s,
+        opening_hours: s.opening_hours.filter((h) => h.label.trim()),
+        visiting_hours: s.visiting_hours.filter((h) => h.label.trim()),
+        stats: s.stats.filter((h) => h.label.trim()),
+        insurers: s.insurers.map((i) => i.trim()).filter(Boolean),
+        slot_minutes: Number(s.slot_minutes), booking_days_ahead: Number(s.booking_days_ahead),
+      })
+      toast('success', 'Hospital details saved')
+      reload()
+    } catch (err) { toast('error', (err as Error).message) } finally { setBusy(false) }
+  }
+
   return (
-    <form onSubmit={submit} noValidate>
-      <PageHeader title="Pharmacy details" description="Shown in the header, footer, contact page and enquiry buttons." actions={<button type="submit" disabled={saving} className="btn-primary">{saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" />} Save</button>} />
+    <form onSubmit={submit}>
+      <PageHeader title="Hospital details" description="Name, contacts, hours and booking rules shown across the website."
+        actions={<button type="submit" className="btn-primary" disabled={busy}>{busy ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" />} Save changes</button>} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="card space-y-4 p-5 sm:p-6">
-          <h2 className="font-sans text-base font-semibold text-ink">Pharmacy</h2>
-          {field('pharmacy_name', 'Pharmacy name *')}
-          {field('tagline', 'Tagline', { placeholder: 'Your trusted neighbourhood pharmacy' })}
-          {field('ppb_licence', 'PPB licence number (optional)', {}, 'Shown in the footer if provided.')}
-        </section>
-        <section className="card space-y-4 p-5 sm:p-6">
-          <h2 className="font-sans text-base font-semibold text-ink">Contact</h2>
-          {field('phone', 'Telephone', { inputMode: 'tel', placeholder: '+254 712 345 678' })}
-          {field('whatsapp', 'WhatsApp number', { inputMode: 'tel', placeholder: '0712 345 678' }, 'Used for every “Enquire on WhatsApp” button.')}
-          {field('email', 'Email', { type: 'email', placeholder: 'hello@example.co.ke' })}
-        </section>
-        <section className="card space-y-4 p-5 sm:p-6">
-          <h2 className="font-sans text-base font-semibold text-ink">Location</h2>
-          {field('address', 'Physical address', { placeholder: 'Building, street, town' })}
-          {field('maps_url', 'Google Maps link', { type: 'url', placeholder: 'https://maps.app.goo.gl/…' }, 'In Google Maps, find your pharmacy → Share → Copy link.')}
-          {field('maps_embed_query', 'Map search text', { placeholder: 'Lenis Chemist, Moi Avenue, Nairobi' }, 'What the embedded map should search for. Leave blank to use the address.')}
-        </section>
-        <section className="card p-5 sm:p-6">
-          <h2 className="mb-4 font-sans text-base font-semibold text-ink">Opening hours</h2>
-          <div className="space-y-2">
-            {form.opening_hours.map((h, i) => (
-              <div key={i} className="flex gap-2">
-                <input value={h.days} onChange={(e) => set('opening_hours', form.opening_hours.map((x, j) => (j === i ? { ...x, days: e.target.value } : x)))} className="input" placeholder="Monday – Friday" aria-label="Days" />
-                <input value={h.hours} onChange={(e) => set('opening_hours', form.opening_hours.map((x, j) => (j === i ? { ...x, hours: e.target.value } : x)))} className="input" placeholder="8:00 am – 9:00 pm" aria-label="Hours" />
-                <button type="button" onClick={() => set('opening_hours', form.opening_hours.filter((_, j) => j !== i))} className="btn-ghost shrink-0" aria-label="Remove row"><X className="h-4 w-4" /></button>
-              </div>
-            ))}
-          </div>
-          <button type="button" onClick={() => set('opening_hours', [...form.opening_hours, { days: '', hours: '' }])} className="btn-secondary btn-sm mt-3"><Plus className="h-3.5 w-3.5" /> Add row</button>
-        </section>
+        <Section title="Identity">
+          {text('hospital_name', 'Hospital name', 'The last word is shown in small capitals under the logo, e.g. “Hospital”.')}
+          {text('tagline', 'Tagline')}
+          {text('licence', 'Licence / registration line', 'Shown in the footer.')}
+          {text('announcement', 'Announcement banner', 'Shown at the top of every page. Leave empty to hide.')}
+        </Section>
+        <Section title="Contacts">
+          {text('phone', 'Reception phone')}
+          {text('emergency_phone', 'Emergency phone (24/7)')}
+          {text('ambulance_phone', 'Ambulance phone')}
+          {text('whatsapp', 'WhatsApp number')}
+          {text('email', 'Email')}
+          {text('address', 'Address')}
+          {text('maps_url', 'Google Maps link', 'Opens when visitors tap “Directions”.')}
+          {text('maps_embed_query', 'Map search text', 'What to show on the Contact page map, e.g. the hospital name and town.')}
+        </Section>
+        <Section title="About">
+          {text('about', 'About the hospital', undefined, true)}
+          {text('mission', 'Mission')}
+          {text('vision', 'Vision')}
+          <PairList label="Key numbers" rows={s.stats as unknown as Pair[]} keys={['value', 'label']} placeholders={['120+', 'Inpatient beds']} onChange={(v) => set('stats', v as never)} />
+        </Section>
+        <Section title="Hours">
+          <PairList label="Opening hours" rows={s.opening_hours as unknown as Pair[]} keys={['label', 'hours']} placeholders={['Outpatient', 'Mon–Fri 8am–8pm']} onChange={(v) => set('opening_hours', v as never)} />
+          <PairList label="Visiting hours" rows={s.visiting_hours as unknown as Pair[]} keys={['label', 'hours']} placeholders={['Evening', '5pm – 7:30pm']} onChange={(v) => set('visiting_hours', v as never)} />
+        </Section>
+        <Section title="Insurance">
+          <label className="block"><span className="label">Insurers and schemes accepted</span><textarea className="input" rows={6} value={s.insurers.join('\n')} onChange={(e) => set('insurers', e.target.value.split('\n'))} /><span className="mt-1 block text-xs text-slate-500">One per line.</span></label>
+        </Section>
+        <Section title="Online booking">
+          <div className="rounded-xl bg-mist p-4"><Toggle checked={s.booking_enabled} onChange={(v) => set('booking_enabled', v)} label="Accept online bookings" description="Switch off to ask patients to call instead." /></div>
+          <label className="block"><span className="label">Appointment length (minutes)</span><input type="number" min={10} max={120} step={5} className="input" value={s.slot_minutes} onChange={(e) => set('slot_minutes', Number(e.target.value))} /></label>
+          <label className="block"><span className="label">How many days ahead patients can book</span><input type="number" min={1} max={180} className="input" value={s.booking_days_ahead} onChange={(e) => set('booking_days_ahead', Number(e.target.value))} /></label>
+        </Section>
       </div>
     </form>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return <section className="card space-y-4 p-6"><h2 className="text-lg font-bold text-brand-950">{title}</h2>{children}</section>
+}
+
+function PairList({ label, rows, keys, placeholders, onChange }: { label: string; rows: Pair[]; keys: [string, string]; placeholders: [string, string]; onChange: (v: Pair[]) => void }) {
+  const update = (i: number, k: string, v: string) => onChange(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)))
+  return (
+    <fieldset>
+      <legend className="label">{label}</legend>
+      <div className="space-y-2">
+        {rows.map((r, i) => (
+          <div key={i} className="flex gap-2">
+            <input className="input w-2/5" value={r[keys[0]] ?? ''} placeholder={placeholders[0]} onChange={(e) => update(i, keys[0], e.target.value)} aria-label={keys[0]} />
+            <input className="input flex-1" value={r[keys[1]] ?? ''} placeholder={placeholders[1]} onChange={(e) => update(i, keys[1], e.target.value)} aria-label={keys[1]} />
+            <button type="button" className="btn-ghost btn-sm text-red-600" onClick={() => onChange(rows.filter((_, j) => j !== i))} aria-label="Remove"><X className="h-4 w-4" /></button>
+          </div>
+        ))}
+      </div>
+      <button type="button" className="btn-secondary btn-sm mt-2" onClick={() => onChange([...rows, { [keys[0]]: '', [keys[1]]: '' }])}><Plus className="h-4 w-4" /> Add row</button>
+    </fieldset>
   )
 }

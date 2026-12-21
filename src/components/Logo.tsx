@@ -1,25 +1,32 @@
 import { Link } from 'react-router-dom'
 import { useSettings } from '../hooks/SettingsContext'
 
-export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
+export function LogoMark({ className = 'h-10 w-10' }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-      <rect width="40" height="40" rx="12" className="fill-forest-800" />
-      <path d="M17 9h6v8h8v6h-8v8h-6v-8H9v-6h8z" className="fill-mint-200" />
-      <circle cx="31" cy="9" r="3" className="fill-forest-400" />
+      <defs>
+        <linearGradient id="lm" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#1e97a6" />
+          <stop offset="1" stopColor="#0f3a47" />
+        </linearGradient>
+      </defs>
+      <rect width="40" height="40" rx="11" fill="url(#lm)" />
+      <path d="M16.5 9.5h7v7h7v7h-7v7h-7v-7h-7v-7h7z" fill="#fff" />
+      <path d="M9 21.5h6l2-4 3 8 2.5-5H31" fill="none" stroke="#ff9b37" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
 
 export function Logo({ light = false }: { light?: boolean }) {
   const { settings } = useSettings()
-  const [first, ...rest] = settings.pharmacy_name.split(' ')
+  const words = settings.hospital_name.split(' ')
+  const last = words.length > 1 ? words.pop() : null
   return (
-    <Link to="/" className="group flex items-center gap-2.5" aria-label={`${settings.pharmacy_name} home`}>
+    <Link to="/" className="flex items-center gap-2.5" aria-label={`${settings.hospital_name} home`}>
       <LogoMark />
-      <span className={`font-display text-xl leading-none font-semibold ${light ? 'text-white' : 'text-forest-900'}`}>
-        {first}
-        {rest.length > 0 && <span className={light ? 'text-forest-200' : 'text-forest-500'}> {rest.join(' ')}</span>}
+      <span className="flex flex-col leading-none">
+        <span className={`font-display text-lg font-extrabold ${light ? 'text-white' : 'text-brand-950'}`}>{words.join(' ')}</span>
+        {last && <span className={`mt-0.5 text-[10px] font-bold uppercase tracking-[0.28em] ${light ? 'text-brand-200' : 'text-brand-600'}`}>{last}</span>}
       </span>
     </Link>
   )

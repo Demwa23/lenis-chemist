@@ -34,7 +34,7 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # e.g. "/lenis-chemist/" for https://<user>.github.io/lenis-chemist/,
+          # e.g. "/<repo-name>/" for https://<user>.github.io/lenis-chemist/,
           # or "/" when a custom domain or a <user>.github.io repository is used.
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
           # Public values only. Row Level Security protects the data.
