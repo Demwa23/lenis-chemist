@@ -43,6 +43,8 @@ export const demoSettings: SiteSettings = {
   slot_minutes: 30,
   booking_days_ahead: 30,
   booking_enabled: true,
+  logo_path: null,
+  logo_has_name: false,
   announcement: 'Free blood pressure and sugar screening every Saturday morning in December.',
 }
 

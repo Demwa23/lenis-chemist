@@ -225,10 +225,14 @@ export async function compressImage(file: File, maxSize = 1400, quality = 0.85):
   return jpeg
 }
 
-export async function uploadImage(folder: string, file: File): Promise<string> {
+const extFor: Record<string, string> = { 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg' }
+
+/** Logos keep their original PNG/WebP file (and transparency) when it is small enough. */
+export async function uploadImage(folder: string, file: File, opts: { keepSmallOriginal?: boolean; maxSize?: number } = {}): Promise<string> {
   const sb = requireSupabase()
-  const blob = await compressImage(file)
-  const path = `${folder}/${crypto.randomUUID()}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`
+  const keep = opts.keepSmallOriginal && (file.type === 'image/png' || file.type === 'image/webp') && file.size <= 1_000_000
+  const blob: Blob = keep ? file : await compressImage(file, opts.maxSize)
+  const path = `${folder}/${crypto.randomUUID()}.${extFor[blob.type] ?? 'jpg'}`
   const { error } = await sb.storage.from(IMAGE_BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: '31536000' })
   if (error) fail(error, `Upload failed for ${file.name}`)
   return path

@@ -57,6 +57,8 @@ create table if not exists public.site_settings (
   booking_days_ahead int not null default 30 check (booking_days_ahead between 1 and 180),
   booking_enabled boolean not null default true,
   announcement text,
+  logo_path text,
+  logo_has_name boolean not null default false,
   updated_at timestamptz not null default now()
 );
 insert into public.site_settings (id) values (1) on conflict (id) do nothing;
@@ -86,6 +88,8 @@ alter table public.site_settings
   add column if not exists booking_days_ahead int not null default 30,
   add column if not exists booking_enabled boolean not null default true,
   add column if not exists announcement text,
+  add column if not exists logo_path text,
+  add column if not exists logo_has_name boolean not null default false,
   add column if not exists updated_at timestamptz not null default now();
 
 
