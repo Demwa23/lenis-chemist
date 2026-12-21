@@ -1,33 +1,9 @@
-import type { Availability, PrescriptionClass, Product, ProductImage } from './types'
-
 const kes = new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 })
 
 export function formatPrice(value: number | null | undefined): string {
   if (value == null) return ''
+  if (value === 0) return 'Free'
   return kes.format(value).replace(/KES|Ksh/, 'KSh')
-}
-
-export function publishedPrice(p: Pick<Product, 'price' | 'show_price'>): string | null {
-  return p.show_price && p.price != null ? formatPrice(p.price) : null
-}
-
-export const availabilityLabel: Record<Availability, string> = {
-  in_stock: 'In stock',
-  low_stock: 'Limited stock',
-  out_of_stock: 'Out of stock',
-  on_request: 'Available on request',
-}
-
-export const prescriptionLabel: Record<PrescriptionClass, string> = {
-  otc: 'Over the counter',
-  pharmacy_only: 'Pharmacist advice required',
-  prescription_only: 'Prescription only',
-}
-
-export const prescriptionShort: Record<PrescriptionClass, string> = {
-  otc: 'OTC',
-  pharmacy_only: 'Pharmacy medicine',
-  prescription_only: 'Prescription only',
 }
 
 export function slugify(input: string): string {
@@ -39,14 +15,6 @@ export function slugify(input: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 80)
-}
-
-export function sortImages(images: ProductImage[] = []): ProductImage[] {
-  return [...images].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)
-}
-
-export function primaryImage(p: Pick<Product, 'images'>): ProductImage | undefined {
-  return sortImages(p.images)[0]
 }
 
 /** Normalises a Kenyan phone number to the international digits WhatsApp expects. */
@@ -68,3 +36,41 @@ export function telLink(phone: string | null | undefined): string | null {
   const cleaned = phone.replace(/[^\d+]/g, '')
   return cleaned ? `tel:${cleaned}` : null
 }
+
+export function initials(name: string): string {
+  return name
+    .replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('')
+}
+
+/** "2026-12-21" → Date at local midnight (avoids UTC shifting the day). */
+export function parseDate(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Date(y!, (m ?? 1) - 1, d ?? 1)
+}
+
+export function toIsoDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+export function formatDate(iso: string | null | undefined, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }): string {
+  if (!iso) return ''
+  const d = iso.length <= 10 ? parseDate(iso) : new Date(iso)
+  return d.toLocaleDateString('en-KE', opts)
+}
+
+/** "14:30" or "14:30:00" → "2:30 pm" */
+export function formatTime(t: string | null | undefined): string {
+  if (!t) return ''
+  const [h, m] = t.split(':').map(Number)
+  const suffix = h! >= 12 ? 'pm' : 'am'
+  const hour = ((h! + 11) % 12) + 1
+  return `${hour}:${String(m).padStart(2, '0')} ${suffix}`
+}
+
+export const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+export const dayShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']

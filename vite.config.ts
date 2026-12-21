@@ -11,7 +11,7 @@ function githubPagesSpaFallback(base: string): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: '404.html',
-        source: `<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Lenis Chemist</title><script>sessionStorage.setItem('spa-redirect', location.href);location.replace(location.origin + ${JSON.stringify(base)});</script></head><body></body></html>`,
+        source: `<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Hospital</title><script>sessionStorage.setItem('spa-redirect', location.href);location.replace(location.origin + ${JSON.stringify(base)});</script></head><body></body></html>`,
       })
     },
   }

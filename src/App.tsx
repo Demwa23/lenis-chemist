@@ -6,40 +6,50 @@ import { AuthProvider } from './hooks/AuthContext'
 import { SettingsProvider } from './hooks/SettingsContext'
 import Home from './pages/Home'
 
-const Catalogue = lazy(() => import('./pages/Catalogue'))
-const ProductDetail = lazy(() => import('./pages/ProductDetail'))
-const Categories = lazy(() => import('./pages/Categories'))
+const Departments = lazy(() => import('./pages/Departments'))
+const DepartmentDetail = lazy(() => import('./pages/DepartmentDetail'))
+const Doctors = lazy(() => import('./pages/Doctors'))
+const DoctorProfile = lazy(() => import('./pages/DoctorProfile'))
+const Book = lazy(() => import('./pages/Book'))
+const AppointmentStatus = lazy(() => import('./pages/AppointmentStatus'))
+const Services = lazy(() => import('./pages/Services'))
+const Emergency = lazy(() => import('./pages/Emergency'))
+const Patients = lazy(() => import('./pages/Patients'))
+const News = lazy(() => import('./pages/News'))
+const Article = lazy(() => import('./pages/Article'))
+const Careers = lazy(() => import('./pages/Careers'))
 const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
-// Admin code is split out so public visitors never download it.
+// Staff portal code is split out so public visitors never download it.
 const AdminLogin = lazy(() => import('./admin/AdminLogin'))
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
-const Overview = lazy(() => import('./admin/Overview'))
-const ProductsList = lazy(() => import('./admin/ProductsList'))
-const ProductEditor = lazy(() => import('./admin/ProductEditor'))
-const CategoriesAdmin = lazy(() => import('./admin/CategoriesAdmin'))
-const SettingsAdmin = lazy(() => import('./admin/SettingsAdmin'))
 const AdminGuard = lazy(() => import('./admin/AdminGuard').then((m) => ({ default: m.AdminGuard })))
+const Overview = lazy(() => import('./admin/Overview'))
+const AppointmentsAdmin = lazy(() => import('./admin/Appointments'))
+const MessagesAdmin = lazy(() => import('./admin/Messages'))
+const SettingsAdmin = lazy(() => import('./admin/SettingsAdmin'))
+const res = (name: 'DoctorsAdmin' | 'DepartmentsAdmin' | 'ServicesAdmin' | 'NewsAdmin' | 'CareersAdmin' | 'FaqsAdmin' | 'TestimonialsAdmin') =>
+  lazy(() => import('./admin/resources').then((m) => ({ default: m[name] })))
+const DoctorsAdmin = res('DoctorsAdmin')
+const DepartmentsAdmin = res('DepartmentsAdmin')
+const ServicesAdmin = res('ServicesAdmin')
+const NewsAdmin = res('NewsAdmin')
+const CareersAdmin = res('CareersAdmin')
+const FaqsAdmin = res('FaqsAdmin')
+const TestimonialsAdmin = res('TestimonialsAdmin')
 
 function Page({ children }: { children: ReactNode }) {
-  return (
-    <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center text-forest-700"><Spinner className="h-7 w-7" /></div>}>
-      {children}
-    </Suspense>
-  )
+  return <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center text-brand-700"><Spinner className="h-7 w-7" /></div>}>{children}</Suspense>
 }
 
 function Root() {
-  return (
-    <>
-      <ScrollToTop />
-      <Outlet />
-    </>
-  )
+  return <><ScrollToTop /><Outlet /></>
 }
+
+const p = (el: ReactNode) => <Page>{el}</Page>
 
 const router = createBrowserRouter(
   [
@@ -50,27 +60,40 @@ const router = createBrowserRouter(
           element: <Layout />,
           children: [
             { index: true, element: <Home /> },
-            { path: 'products', element: <Page><Catalogue /></Page> },
-            { path: 'products/:slug', element: <Page><ProductDetail /></Page> },
-            { path: 'categories', element: <Page><Categories /></Page> },
-            { path: 'categories/:slug', element: <Page><Catalogue /></Page> },
-            { path: 'about', element: <Page><About /></Page> },
-            { path: 'contact', element: <Page><Contact /></Page> },
-            { path: 'privacy', element: <Page><Privacy /></Page> },
-            { path: '*', element: <Page><NotFound /></Page> },
+            { path: 'departments', element: p(<Departments />) },
+            { path: 'departments/:slug', element: p(<DepartmentDetail />) },
+            { path: 'doctors', element: p(<Doctors />) },
+            { path: 'doctors/:slug', element: p(<DoctorProfile />) },
+            { path: 'book', element: p(<Book />) },
+            { path: 'appointment-status', element: p(<AppointmentStatus />) },
+            { path: 'services', element: p(<Services />) },
+            { path: 'emergency', element: p(<Emergency />) },
+            { path: 'patients', element: p(<Patients />) },
+            { path: 'news', element: p(<News />) },
+            { path: 'news/:slug', element: p(<Article />) },
+            { path: 'careers', element: p(<Careers />) },
+            { path: 'about', element: p(<About />) },
+            { path: 'contact', element: p(<Contact />) },
+            { path: 'privacy', element: p(<Privacy />) },
+            { path: '*', element: p(<NotFound />) },
           ],
         },
-        { path: 'admin/login', element: <Page><AdminLogin /></Page> },
+        { path: 'admin/login', element: p(<AdminLogin />) },
         {
           path: 'admin',
-          element: <Page><AdminGuard><AdminLayout /></AdminGuard></Page>,
+          element: p(<AdminGuard><AdminLayout /></AdminGuard>),
           children: [
-            { index: true, element: <Page><Overview /></Page> },
-            { path: 'products', element: <Page><ProductsList /></Page> },
-            { path: 'products/new', element: <Page><ProductEditor key="new" /></Page> },
-            { path: 'products/:id', element: <Page><ProductEditor /></Page> },
-            { path: 'categories', element: <Page><CategoriesAdmin /></Page> },
-            { path: 'settings', element: <Page><SettingsAdmin /></Page> },
+            { index: true, element: p(<Overview />) },
+            { path: 'appointments', element: p(<AppointmentsAdmin />) },
+            { path: 'messages', element: p(<MessagesAdmin />) },
+            { path: 'doctors', element: p(<DoctorsAdmin />) },
+            { path: 'departments', element: p(<DepartmentsAdmin />) },
+            { path: 'services', element: p(<ServicesAdmin />) },
+            { path: 'news', element: p(<NewsAdmin />) },
+            { path: 'careers', element: p(<CareersAdmin />) },
+            { path: 'faqs', element: p(<FaqsAdmin />) },
+            { path: 'testimonials', element: p(<TestimonialsAdmin />) },
+            { path: 'settings', element: p(<SettingsAdmin />) },
           ],
         },
       ],
