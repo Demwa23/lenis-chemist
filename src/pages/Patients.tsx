@@ -1,6 +1,6 @@
 import { BedDouble, ChevronDown, Clock, FileText, ShieldCheck, Users } from 'lucide-react'
 import { useMemo } from 'react'
-import { PageHero } from '../components/ui'
+import { InsurerBadge, PageHero } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useSettings } from '../hooks/SettingsContext'
@@ -26,7 +26,7 @@ export default function Patients() {
             <h2 className="flex items-center gap-3 text-2xl font-extrabold text-brand-950"><ShieldCheck className="h-6 w-6 text-brand-600" /> Insurance & payment</h2>
             <p className="mt-3 text-slate-600">We accept SHA, M-Pesa, cards, cash and the insurers below. Bring your insurance card and ID on every visit. For planned admissions and surgery, our billing team will get pre-authorisation from your insurer.</p>
             <div className="mt-5 flex flex-wrap gap-2">
-              {settings.insurers.map((i) => <span key={i} className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-brand-900 ring-1 ring-slate-200">{i}</span>)}
+              {settings.insurers.map((i) => <InsurerBadge key={i} name={i} logo={settings.insurer_logos[i]} size="sm" />)}
             </div>
           </div>
           <div>

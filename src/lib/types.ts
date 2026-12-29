@@ -15,6 +15,8 @@ export interface SiteSettings {
   opening_hours: LabelledHours[]
   visiting_hours: LabelledHours[]
   insurers: string[]
+  /** Insurer name → uploaded logo path. Insurers without a logo show their name. */
+  insurer_logos: Record<string, string>
   stats: Stat[]
   about: string | null
   mission: string | null

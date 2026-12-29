@@ -48,6 +48,7 @@ create table if not exists public.site_settings (
   opening_hours jsonb not null default '[]'::jsonb,   -- [{ "label": "Outpatient", "hours": "Mon–Sat 8am–8pm" }]
   visiting_hours jsonb not null default '[]'::jsonb,  -- same shape
   insurers text[] not null default '{}',
+  insurer_logos jsonb not null default '{}'::jsonb, -- { "AAR": "branding/….png" }
   stats jsonb not null default '[]'::jsonb,           -- [{ "value": "120", "label": "Beds" }]
   about text,
   mission text,
@@ -79,6 +80,7 @@ alter table public.site_settings
   add column if not exists opening_hours jsonb not null default '[]'::jsonb,
   add column if not exists visiting_hours jsonb not null default '[]'::jsonb,
   add column if not exists insurers text[] not null default '{}',
+  add column if not exists insurer_logos jsonb not null default '{}'::jsonb,
   add column if not exists stats jsonb not null default '[]'::jsonb,
   add column if not exists about text,
   add column if not exists mission text,

@@ -84,3 +84,17 @@ export function RichText({ text }: { text: string | null | undefined }) {
     </div>
   )
 }
+
+/** An insurer's uploaded logo, or its name when no logo has been uploaded. */
+export function InsurerBadge({ name, logo, size = 'lg' }: { name: string; logo?: string | null; size?: 'sm' | 'lg' }) {
+  const url = publicImageUrl(logo)
+  const box = size === 'lg' ? 'h-14 px-5' : 'h-11 px-3'
+  if (url) {
+    return (
+      <span className={`flex items-center justify-center rounded-xl border border-slate-200 bg-white ${box}`} title={name}>
+        <img src={url} alt={name} loading="lazy" className={`${size === 'lg' ? 'h-9 max-w-[120px]' : 'h-7 max-w-[96px]'} w-auto object-contain`} />
+      </span>
+    )
+  }
+  return <span className={`flex items-center rounded-xl border border-slate-200 bg-white font-display font-bold text-brand-900 ${box} ${size === 'lg' ? 'text-sm' : 'text-xs'}`}>{name}</span>
+}
