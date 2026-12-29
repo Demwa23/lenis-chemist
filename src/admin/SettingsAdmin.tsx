@@ -34,6 +34,9 @@ function SettingsForm({ settings, reload }: { settings: SiteSettings; reload: ()
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!s.hospital_name.trim()) return toast('error', 'The hospital name is required.')
+    const insurers = [...new Set(s.insurers.map((i) => i.trim()).filter(Boolean))]
+    // Keep logos only for insurers still on the list.
+    const insurer_logos = Object.fromEntries(insurers.filter((i) => s.insurer_logos[i]).map((i) => [i, s.insurer_logos[i]!]))
     setBusy(true)
     try {
       await saveSettings({
@@ -41,10 +44,13 @@ function SettingsForm({ settings, reload }: { settings: SiteSettings; reload: ()
         opening_hours: s.opening_hours.filter((h) => h.label.trim()),
         visiting_hours: s.visiting_hours.filter((h) => h.label.trim()),
         stats: s.stats.filter((h) => h.label.trim()),
-        insurers: s.insurers.map((i) => i.trim()).filter(Boolean),
+        insurers,
+        insurer_logos,
         slot_minutes: Number(s.slot_minutes), booking_days_ahead: Number(s.booking_days_ahead),
       })
       if (settings.logo_path && settings.logo_path !== s.logo_path) await removeImage(settings.logo_path).catch(() => {})
+      const kept = new Set(Object.values(insurer_logos))
+      for (const old of Object.values(settings.insurer_logos)) if (!kept.has(old)) await removeImage(old).catch(() => {})
       toast('success', 'Hospital details saved')
       reload()
     } catch (err) { toast('error', (err as Error).message) } finally { setBusy(false) }
@@ -83,7 +89,7 @@ function SettingsForm({ settings, reload }: { settings: SiteSettings; reload: ()
           <PairList label="Visiting hours" rows={s.visiting_hours as unknown as Pair[]} keys={['label', 'hours']} placeholders={['Evening', '5pm – 7:30pm']} onChange={(v) => set('visiting_hours', v as never)} />
         </Section>
         <Section title="Insurance">
-          <label className="block"><span className="label">Insurers and schemes accepted</span><textarea className="input" rows={6} value={s.insurers.join('\n')} onChange={(e) => set('insurers', e.target.value.split('\n'))} /><span className="mt-1 block text-xs text-slate-500">One per line.</span></label>
+          <InsurerList names={s.insurers} logos={s.insurer_logos} onChange={(insurers, insurer_logos) => setS((prev) => ({ ...prev, insurers, insurer_logos }))} />
         </Section>
         <Section title="Online booking">
           <div className="rounded-xl bg-mist p-4"><Toggle checked={s.booking_enabled} onChange={(v) => set('booking_enabled', v)} label="Accept online bookings" description="Switch off to ask patients to call instead." /></div>
@@ -153,5 +159,58 @@ function LogoField({ path, hasName, onChange, onHasName }: { path: string | null
         </label>
       )}
     </div>
+  )
+}
+
+function InsurerList({ names, logos, onChange }: { names: string[]; logos: Record<string, string>; onChange: (names: string[], logos: Record<string, string>) => void }) {
+  const toast = useToast()
+  const [uploading, setUploading] = useState<number | null>(null)
+  const rename = (i: number, name: string) => {
+    const next = { ...logos }
+    const old = names[i]!
+    if (next[old] && !names.some((n, j) => j !== i && n === old)) { next[name] = next[old]!; delete next[old] }
+    onChange(names.map((n, j) => (j === i ? name : n)), next)
+  }
+  const setLogo = (name: string, path: string | null) => {
+    const next = { ...logos }
+    if (path) next[name] = path
+    else delete next[name]
+    onChange(names, next)
+  }
+  async function upload(i: number, file?: File) {
+    const name = names[i]?.trim()
+    if (!file) return
+    if (!name) return toast('error', 'Type the insurer’s name first, then add its logo.')
+    setUploading(i)
+    try {
+      setLogo(names[i]!, await uploadImage('insurers', file, { keepSmallOriginal: true, maxSize: 400 }))
+      toast('success', `${name} logo added. Click “Save changes” to publish it.`)
+    } catch (e) { toast('error', (e as Error).message) } finally { setUploading(null) }
+  }
+  return (
+    <fieldset>
+      <legend className="label">Insurers and schemes accepted</legend>
+      <div className="space-y-2">
+        {names.map((n, i) => {
+          const url = publicImageUrl(logos[n])
+          return (
+            <div key={i} className="flex items-center gap-2">
+              <span className="flex h-11 w-20 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white">
+                {url ? <img src={url} alt={`${n} logo`} className="h-8 w-auto max-w-[72px] object-contain" /> : <span className="text-[10px] text-slate-400">No logo</span>}
+              </span>
+              <input className="input flex-1" value={n} placeholder="e.g. AAR" onChange={(e) => rename(i, e.target.value)} aria-label="Insurer name" />
+              <label className={`btn-secondary btn-sm shrink-0 ${uploading !== null ? 'pointer-events-none opacity-60' : ''}`} title={url ? 'Replace logo' : 'Add logo'}>
+                {uploading === i ? <Spinner className="h-4 w-4" /> : <ImagePlus className="h-4 w-4" />}<span className="hidden sm:inline">{url ? 'Replace' : 'Logo'}</span>
+                <input type="file" accept="image/png,image/webp,image/jpeg" className="sr-only" onChange={(e) => { upload(i, e.target.files?.[0]); e.target.value = '' }} />
+              </label>
+              {url && <button type="button" className="btn-ghost btn-sm shrink-0" onClick={() => setLogo(n, null)} title="Remove logo">No logo</button>}
+              <button type="button" className="btn-ghost btn-sm shrink-0 text-red-600" onClick={() => onChange(names.filter((_, j) => j !== i), logos)} aria-label={`Remove ${n}`}><X className="h-4 w-4" /></button>
+            </div>
+          )
+        })}
+      </div>
+      <button type="button" className="btn-secondary btn-sm mt-2" onClick={() => onChange([...names, ''], logos)}><Plus className="h-4 w-4" /> Add insurer</button>
+      <span className="mt-1 block text-xs text-slate-500">Insurers without a logo are shown by name. Use logo files the insurer has given you permission to use; a PNG with a transparent background looks best.</span>
+    </fieldset>
   )
 }

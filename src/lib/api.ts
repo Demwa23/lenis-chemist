@@ -35,6 +35,7 @@ export async function fetchSettings(): Promise<SiteSettings> {
     opening_hours: (s.opening_hours ?? []).map((h) => ({ label: h.label ?? (h as unknown as { days?: string }).days ?? '', hours: h.hours })),
     visiting_hours: s.visiting_hours ?? [],
     insurers: s.insurers ?? [],
+    insurer_logos: s.insurer_logos ?? {},
     stats: s.stats ?? [],
   }
 }

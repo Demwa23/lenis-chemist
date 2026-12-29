@@ -5,7 +5,7 @@ import {
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DepartmentIcon } from '../components/Icon'
-import { DoctorAvatar, SectionHeading } from '../components/ui'
+import { DoctorAvatar, InsurerBadge, SectionHeading } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { useSettings } from '../hooks/SettingsContext'
@@ -226,8 +226,8 @@ export default function Home() {
         <section className="border-y border-slate-100 bg-mist py-12">
           <div className="container-page">
             <p className="text-center text-sm font-semibold text-slate-500">Insurance and schemes we accept</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              {settings.insurers.map((i) => <span key={i} className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 font-display text-sm font-bold text-brand-900">{i}</span>)}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {settings.insurers.map((i) => <InsurerBadge key={i} name={i} logo={settings.insurer_logos[i]} />)}
             </div>
           </div>
         </section>

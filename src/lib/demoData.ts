@@ -29,6 +29,7 @@ export const demoSettings: SiteSettings = {
     { label: 'ICU & Newborn Unit', hours: 'Parents and one named relative, by arrangement' },
   ],
   insurers: ['SHA', 'AAR', 'Jubilee', 'Britam', 'CIC', 'Madison', 'APA', 'Old Mutual', 'GA Insurance', 'Minet'],
+  insurer_logos: {},
   stats: [
     { value: '24/7', label: 'Emergency care' },
     { value: '120+', label: 'Inpatient beds' },
